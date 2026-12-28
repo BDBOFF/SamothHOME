@@ -46,7 +46,7 @@ TV du propriétaire : **Sony KE-65A8** (Android TV, pas Google TV), à La Roquet
 - **Mise à jour intégrée** : pastille rouge « Mise à jour disponible » à côté des réglages quand une Release plus
   récente existe sur GitHub → télécharge l'APK et lance l'installation (l'utilisateur confirme).
 - **Touche Home / rallumage** : ramènent toujours sur Samoth Home (via le service d'accessibilité, voir plus bas).
-- **Écran de veille** (fond d'écran Google) : à sa fermeture, on rouvre l'appli qui était en cours (ex. Netflix en pause).
+- **Écran de veille maison** (`ClockDream`) : heure, date et météo qui dérivent lentement sur fond noir. À sa fermeture, on rouvre l'appli qui était en cours (ex. Netflix en pause).
 
 ## Organisation du code
 
@@ -62,10 +62,12 @@ app/src/main/java/com/samoth/home/
   HomeGuardService.kt    Service d'accessibilité : intercepte la touche Home, détecte l'ouverture de l'accueil
                          Sony/Google et ramène sur Samoth Home ; suit l'écran de veille (DREAMING_STARTED/STOPPED).
   ResumeAfterDream.kt    Mémorise l'appli au premier plan au début de l'écran de veille et la rouvre ensuite.
+  ClockDream.kt          Écran de veille (DreamService) : héberge l'écran Compose ui/DreamScreen.kt.
   Updater.kt             Lit la dernière Release GitHub (tag build-N), compare au versionCode, télécharge, installe.
   Weather.kt             Météo Open-Meteo (gratuit, sans clé), coordonnées fixes 43.5808, 6.9561.
   BootReceiver.kt        Au démarrage de la TV, ouvre Samoth Home (filet de sécurité).
   ui/HomeScreen.kt       Accueil (horloge, date, météo, fond, favoris) + HomeRoot (toast, dialogues) + TopActions.
+  ui/DreamScreen.kt      Contenu de l'écran de veille : heure, date, météo, dérive lente (PERIOD_X / PERIOD_Y).
   ui/AllAppsScreen.kt    Grille Toutes les applis.
   ui/Components.kt       AppTile (tuile verre + halo + appui long), AddTile, boutons ronds, pastilles, icône curseurs.
   ui/Dialogs.kt          Menu de l'appui long, fenêtre de configuration du premier lancement, toast.
@@ -127,6 +129,9 @@ Mises en place le 26/11/2026, actives à chaque session sur ce dépôt :
 3. Après une mise à jour qui change les capacités du service, il peut falloir le **désactiver puis le réactiver**.
 4. Méthode ADB facultative (détaillée dans README.md) pour désactiver l'accueil d'origine.
 
+5. Écran de veille, à activer une fois par ADB :
+   `settings put secure screensaver_components com.samoth.home/.ClockDream` (fait sur la TV du propriétaire).
+
 ## Décisions prises (et pourquoi)
 
 - **Lanceur maison plutôt que Projectivy** : le propriétaire voulait un design précis et des mises à jour sans clé USB.
@@ -157,6 +162,10 @@ Mises en place le 26/11/2026, actives à chaque session sur ce dépôt :
 - **Écran de veille → retour sur l'accueil au lieu de Netflix** (v7) → `ResumeAfterDream` : on retient l'appli au
   début de l'écran de veille et on la rouvre (le service ignore tout pendant l'écran de veille).
   Une vraie mise en veille (SCREEN_OFF) ou la touche Home annulent cette reprise.
+- **Écran de veille** : `ClockDream` met `ResumeAfterDream.dreaming = true` dès l'ouverture de sa fenêtre, sinon
+  `HomeGuardService` la prend pour l'accueil et oublie l'appli à rouvrir.
+- Test ADB (`am start -n com.android.systemui/.Somnambulator`) : le lancer depuis l'accueil ; par-dessus Prime Video,
+  l'écran de veille s'arrête aussitôt (Prime rallume l'écran), ce n'est pas un bug de l'appli.
 - Pièges généraux :
   - Le service d'accessibilité est le cœur du comportement Home : toute modification doit garder
     l'anti-rebond (`lastJump`) pour éviter les boucles d'ouverture.
@@ -177,6 +186,7 @@ Mises en place le 26/11/2026, actives à chaque session sur ce dépôt :
 | build-6 | Icône réglages « curseurs » |
 | build-7 | Retour à l'appli en cours après l'écran de veille |
 | build-8 à 10 | Aucun changement d'appli (CLAUDE.md, AGENTS.md, automatisations). Identiques à build-7. |
+| build-11 | Écran de veille maison : heure, date et météo en mouvement lent |
 
 ## Reste à faire / idées
 
