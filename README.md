@@ -7,6 +7,7 @@
 - **5 favoris** fixes, dans l'ordre choisi, en tuiles de verre avec leur vraie icône et un halo lumineux à la sélection
 - **Toutes les applis** : grille qui défile, triée par utilisation
 - **Météo du jour** (La Roquette-sur-Siagne) à côté de la date : icône, température, min/max — mise à jour toutes les 30 min
+- **Écran de veille** : heure, date et météo qui dérivent lentement sur fond noir
 - **Roue crantée** : accès direct aux réglages de la TV
 - **Mise à jour intégrée** : une pastille « Mise à jour disponible » apparaît à côté de la roue crantée dès qu'une nouvelle version est publiée ici
 
